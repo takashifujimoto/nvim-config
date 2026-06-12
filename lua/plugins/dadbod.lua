@@ -11,7 +11,6 @@ return {
       'DBUIAddConnection',
       'DBUIFindBuffer',
     },
-    -- キーバインドで起動するようにすると、さらに便利
     keys = {
       { "<leader>db", "<cmd>DBUIToggle<cr>", desc = "Toggle DBUI" },
     },
@@ -20,13 +19,20 @@ return {
       vim.g.db_ui_show_help = 0
       vim.g.db_ui_win_width = 35
       vim.g.db_ui_auto_execute_table_helpers = 1
+
+      -- 🟢 ADDED: Automatically open/expand sql select results
+      vim.api.nvim_create_autocmd("FileType", {
+        pattern = { "dbout" },
+        callback = function()
+          vim.opt_local.foldlevel = 99
+        end,
+      })
     end,
     config = function()
       -- 補完の設定
       vim.api.nvim_create_autocmd("FileType", {
         pattern = { "sql", "mysql", "plsql", "sqlserver" },
         callback = function()
-          -- cmp がロードされているか確認してから実行するとより安全
           local ok, cmp = pcall(require, "cmp")
           if ok then
             cmp.setup.buffer({
@@ -41,4 +47,3 @@ return {
     end,
   },
 }
-
